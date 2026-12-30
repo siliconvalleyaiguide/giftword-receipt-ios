@@ -88,7 +88,9 @@ struct ContentView: View {
             Form {
                 switch section {
                 case "intro": introductionSection
-                case "profile": profileSection
+                case "profile":
+                    profileSection
+                    amountSection
                 case "amount": amountSection
                 case "donor": donorSection
                 case "purpose": purposeSection
