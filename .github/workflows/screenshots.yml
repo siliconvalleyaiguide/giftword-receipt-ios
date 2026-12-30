@@ -2,7 +2,11 @@ name: Simulator screenshots
 on: [workflow_dispatch]
 jobs:
   screenshots:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -19,7 +23,7 @@ jobs:
       - name: Boot simulator and capture sections
         run: |
           set -e
-          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro Max|iPhone 15 Pro Max|iPhone 14 Pro Max" | head -1 | grep -oE "[0-9A-F-]{36}")
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max|iPhone 14 Pro Max" | head -1 | grep -oE "[0-9A-F-]{36}")
           echo "Device: $DEVICE"
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE" -b
@@ -40,5 +44,5 @@ jobs:
           file screenshots/*.png
       - uses: actions/upload-artifact@v4
         with:
-          name: giftword-screenshots
+          name: giftword-screenshots-${{ matrix.runner }}
           path: screenshots/
