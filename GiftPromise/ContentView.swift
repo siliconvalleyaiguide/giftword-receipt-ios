@@ -66,7 +66,94 @@ struct ContentView: View {
         return list
     }
 
+    // Hidden screenshot mode: launch with "-screenshotSection <name>" to show
+    // one clean section with example data, for App Store screenshots.
+    private var screenshotSection: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-screenshotSection"),
+              index + 1 < args.count else { return nil }
+        return args[index + 1]
+    }
+
     var body: some View {
+        if let section = screenshotSection {
+            screenshotBody(section)
+        } else {
+            mainBody
+        }
+    }
+
+    private func screenshotBody(_ section: String) -> some View {
+        NavigationStack {
+            Form {
+                switch section {
+                case "intro": introductionSection
+                case "profile": profileSection
+                case "amount": amountSection
+                case "donor": donorSection
+                case "purpose": purposeSection
+                case "signature": signatureSection
+                case "receipt":
+                    if let receipt = current { receiptSection(receipt) }
+                case "saved":
+                    savedSection
+                    privacySection
+                default: introductionSection
+                }
+            }
+            .navigationTitle("GiftWord Receipt")
+            .environment(\.dynamicTypeSize, .small)
+            .onAppear { fillExampleData() }
+        }
+    }
+
+    private func fillExampleData() {
+        receiverLegalName = "Jane Receiver"
+        receiverEmail = "jane@example.com"
+        receiverAddress = "123 Main Street, Example City, California, 94000"
+        receiverInformation = "Community accessibility project"
+        amount = "500"
+        choice = .promise
+        donorLegalName = "John Donor"
+        donorEmail = "john@example.com"
+        donorAddress = "456 Oak Avenue, Example City, California, 94000"
+        donorPhone = "650-555-0100"
+        paymentMethod = .bankTransfer
+        purpose = .publishApps
+        purposeDetail = "Publish free disability applications and public proof"
+        understoodNoGoodsOrServices = true
+        signatureType = .cursive
+        typedSignature = "John Donor"
+        if current == nil {
+            let receipt = GiftReceipt(
+                id: "EXAMPLE-2026-0001",
+                receiverLegalName: receiverLegalName,
+                receiverEmail: receiverEmail,
+                receiverAddress: receiverAddress,
+                receiverInformation: receiverInformation,
+                donorLegalName: donorLegalName,
+                donorEmail: donorEmail,
+                donorAddress: donorAddress,
+                donorPhone: donorPhone,
+                paymentMethod: paymentMethod,
+                amount: "500.00",
+                deadline: deadline,
+                purpose: purpose,
+                purposeDetail: purposeDetail,
+                choice: .promise,
+                status: .promise,
+                signedAt: Date(),
+                receivedAt: nil,
+                signatureType: .cursive,
+                signatureText: "John Donor",
+                signaturePNGBase64: ""
+            )
+            current = receipt
+            if store.receipts.isEmpty { store.receipts = [receipt] }
+        }
+    }
+
+    private var mainBody: some View {
         NavigationStack {
             Form {
                 introductionSection
