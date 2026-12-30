@@ -3,7 +3,7 @@ import Foundation
 import UIKit
 
 enum ReceiptPDF {
-    /// Builds a shareable Portable Document Format file on this phone only.
+    /// Builds a shareable Portable Document Format file on this device only.
     /// The pen signature image, or the typed signature words, are drawn
     /// inside the document so the signature travels with the receipt.
     static func makeFile(for receipt: GiftReceipt) -> URL? {

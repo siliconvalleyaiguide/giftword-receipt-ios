@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
-    // Receiver profile. Stored on this phone only, never sent anywhere.
+    // Receiver profile. Stored on this device only, never sent anywhere.
     @AppStorage("receiverLegalName") private var receiverLegalName = ""
     @AppStorage("receiverEmail") private var receiverEmail = ""
     @AppStorage("receiverAddress") private var receiverAddress = ""
@@ -172,6 +172,8 @@ struct ContentView: View {
                 privacySection
             }
             .navigationTitle("GiftWord Receipt")
+            .frame(maxWidth: 900)
+            .frame(maxWidth: .infinity)
             .onChange(of: amount) { _, _ in
                 // Under 250 United States dollars the donor address box is
                 // hidden, so do not keep an address the receipt will not use.
@@ -196,7 +198,7 @@ struct ContentView: View {
     }
 
     private var profileSection: some View {
-        Section("Receiver profile — lives on this phone only") {
+        Section("Receiver profile — lives on this device only") {
             TextField("Receiver legal name", text: $receiverLegalName,
                       prompt: Text("Example: Jane Receiver"))
                 .textContentType(.name)
@@ -214,7 +216,7 @@ struct ContentView: View {
                 .lineLimit(2...3)
             TextField("Receiver information or project (optional)", text: $receiverInformation,
                       prompt: Text("Example: Community project name"))
-            Text("Privacy: profile, email, donors, signatures, and receipts live on this phone only. We do not retrieve, receive, sell, or see any information. No server, no account, no analytics. Share or email only when you tap, using this phone's own applications.")
+            Text("Privacy: profile, email, donors, signatures, and receipts live on this device only. We do not retrieve, receive, sell, or see any information. No server, no account, no analytics. Share or email only when you tap, using this device's own applications.")
                 .font(.footnote)
         }
     }
@@ -377,13 +379,13 @@ struct ContentView: View {
                 ShareLink(item: currentPDFURL,
                           subject: Text("GiftWord Receipt \(receipt.id)"),
                           message: Text("GiftWord Receipt — Donor Promise and Receipt")) {
-                    Label("Share or email receipt document from this phone",
+                    Label("Share or email receipt document from this device",
                           systemImage: "square.and.arrow.up")
                 }
             }
             ShareLink(item: receipt.text,
                       subject: Text("GiftWord Receipt \(receipt.id)")) {
-                Label("Share or email receipt words from this phone",
+                Label("Share or email receipt words from this device",
                       systemImage: "text.bubble")
             }
             if receipt.status == .promise || receipt.status == .giveNow {
@@ -424,7 +426,7 @@ struct ContentView: View {
     }
 
     private var savedSection: some View {
-        Section("Saved on this phone") {
+        Section("Saved on this device") {
             if store.receipts.isEmpty {
                 Text("No receipts saved yet.").font(.footnote)
             }
@@ -446,7 +448,7 @@ struct ContentView: View {
 
     private var privacySection: some View {
         Section("Privacy") {
-            Text("Data lives on this phone only. We do not retrieve, receive, sell, or see your profile, email, donors, signatures, or receipts. No account. No server. No analytics. Sharing or email happens only when you tap Share and use this phone's own applications. Deleting this application deletes the local data, so share or save receipts first if you need them.")
+            Text("Data lives on this device only. We do not retrieve, receive, sell, or see your profile, email, donors, signatures, or receipts. No account. No server. No analytics. Sharing or email happens only when you tap Share and use this device's own applications. Deleting this application deletes the local data, so share or save receipts first if you need them.")
                 .font(.footnote)
         }
     }

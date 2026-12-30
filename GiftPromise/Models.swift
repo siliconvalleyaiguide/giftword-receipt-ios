@@ -72,7 +72,7 @@ struct GiftReceipt: Identifiable, Codable {
         case .pen:
             return signaturePNGBase64.isEmpty
                 ? "Pen signature missing"
-                : "Pen signature saved inside this receipt record on this phone"
+                : "Pen signature saved inside this receipt record on this device"
         case .bold:
             return "\(signatureText) (bold typed signature)"
         case .cursive:
