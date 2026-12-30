@@ -32,10 +32,10 @@ jobs:
           xcrun simctl install "$DEVICE" "$APP"
           mkdir -p screenshots
           i=1
-          for section in intro profile amount donor purpose signature receipt saved; do
+          for section in intro profile donor purpose signature receipt saved; do
             xcrun simctl terminate "$DEVICE" cloud.svai.giftwordreceipt || true
             xcrun simctl launch "$DEVICE" cloud.svai.giftwordreceipt -screenshotSection "$section"
-            sleep 4
+            sleep 15
             printf -v name "%02d-%s.png" "$i" "$section"
             xcrun simctl io "$DEVICE" screenshot "screenshots/$name"
             i=$((i+1))
