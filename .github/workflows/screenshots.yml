@@ -1,0 +1,44 @@
+name: Simulator screenshots
+on: [workflow_dispatch]
+jobs:
+  screenshots:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: List simulators
+        run: xcrun simctl list devices available
+      - name: Build unsigned for simulator
+        run: |
+          xcodebuild -project GiftPromise.xcodeproj -scheme GiftPromise \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Boot simulator and capture sections
+        run: |
+          set -e
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro Max|iPhone 15 Pro Max|iPhone 14 Pro Max" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "Device: $DEVICE"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          APP=$(find DerivedData -name "GiftPromise.app" -path "*iphonesimulator*" | head -1)
+          echo "App: $APP"
+          xcrun simctl install "$DEVICE" "$APP"
+          mkdir -p screenshots
+          i=1
+          for section in intro profile amount donor purpose signature receipt saved; do
+            xcrun simctl terminate "$DEVICE" cloud.svai.giftwordreceipt || true
+            xcrun simctl launch "$DEVICE" cloud.svai.giftwordreceipt -screenshotSection "$section"
+            sleep 4
+            printf -v name "%02d-%s.png" "$i" "$section"
+            xcrun simctl io "$DEVICE" screenshot "screenshots/$name"
+            i=$((i+1))
+          done
+          ls -l screenshots
+          file screenshots/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giftword-screenshots
+          path: screenshots/
