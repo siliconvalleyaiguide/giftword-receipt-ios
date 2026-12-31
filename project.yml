@@ -9,11 +9,7 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: GiftPromise
-        excludes:
-          - "Assets.xcassets"
-    resources:
-      - GiftPromise/Assets.xcassets
+      - GiftPromise
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cloud.svai.giftwordreceipt
